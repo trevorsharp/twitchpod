@@ -2,28 +2,22 @@ import { Quality } from "@/types";
 import { getVodPlaylist } from "@/services/m3u8Service";
 
 const getStreamUrl = async (videoId: string, quality: Quality) => {
-  const [, playlistData] = await getVodPlaylist(videoId);
-  const streamUrl = getPlaylistUrl(playlistData, quality);
+  const { url: autoUrl, streams } = await getVodPlaylist(videoId);
+  const maximumUrl = streams[0]?.url;
 
-  if (streamUrl === "") throw `Video not found with id ${videoId}`;
+  if (!maximumUrl) throw `Video not found with id ${videoId}`;
 
-  return streamUrl;
-};
-
-const getPlaylistUrl = (playlistData: { quality?: string; url?: string }[], quality: Quality) => {
   switch (quality) {
+    case Quality.Auto:
+      return autoUrl;
     case Quality.P720:
-      return (
-        playlistData.find((x) => x.quality?.startsWith("720p"))?.url ?? playlistData[0]?.url ?? ""
-      );
+      return streams.find((x) => x.quality?.startsWith("720p"))?.url ?? maximumUrl;
     case Quality.P480:
-      return playlistData.find((x) => x.quality === "480p")?.url ?? playlistData[0]?.url ?? "";
+      return streams.find((x) => x.quality === "480p")?.url ?? maximumUrl;
     case Quality.Audio:
-      return (
-        playlistData.find((x) => x.quality === "Audio Only")?.url ?? playlistData[0]?.url ?? ""
-      );
+      return streams.find((x) => x.quality === "Audio Only")?.url ?? maximumUrl;
     default:
-      return playlistData[0]?.url ?? "";
+      return maximumUrl;
   }
 };
 

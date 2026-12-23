@@ -4,7 +4,7 @@ type AccessToken = { value: string; signature: string };
 
 const clientId = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 
-const getAccessToken = (videoId: string, isVod: boolean) => {
+const getAccessToken = (videoId: string) => {
   const data = JSON.stringify({
     operationName: "PlaybackAccessToken",
     extensions: {
@@ -14,10 +14,10 @@ const getAccessToken = (videoId: string, isVod: boolean) => {
       },
     },
     variables: {
-      isLive: !isVod,
-      login: isVod ? "" : videoId,
-      isVod,
-      vodID: isVod ? videoId : "",
+      isLive: false,
+      login: "",
+      isVod: true,
+      vodID: videoId,
       playerType: "embed",
     },
   });
@@ -30,15 +30,10 @@ const getAccessToken = (videoId: string, isVod: boolean) => {
     .then(
       (response) =>
         response.json() as Promise<{
-          data?: {
-            videoPlaybackAccessToken?: AccessToken;
-            streamPlaybackAccessToken?: AccessToken;
-          };
+          data?: { videoPlaybackAccessToken?: AccessToken };
         }>,
     )
-    .then((data) =>
-      isVod ? data?.data?.videoPlaybackAccessToken : data?.data?.streamPlaybackAccessToken,
-    )
+    .then((data) => data?.data?.videoPlaybackAccessToken)
     .then((accessToken) => {
       if (!accessToken) throw "Could not get Twitch access token";
       return accessToken;
@@ -48,20 +43,17 @@ const getAccessToken = (videoId: string, isVod: boolean) => {
     });
 };
 
-const getPlaylist = (videoId: string, accessToken: AccessToken, isVod: boolean) => {
-  return fetch(
-    `https://usher.ttvnw.net/${
-      isVod ? "vod" : "api/channel/hls"
-    }/${videoId}.m3u8?client_id=${clientId}&token=${encodeURIComponent(accessToken.value)}&sig=${
-      accessToken.signature
-    }&allow_source=true&allow_audio_only=true`,
-    undefined,
-  )
+const getPlaylistUrl = (videoId: string, accessToken: AccessToken) =>
+  `https://usher.ttvnw.net/vod/${videoId}.m3u8?client_id=${clientId}&token=${encodeURIComponent(
+    accessToken.value,
+  )}&sig=${accessToken.signature}&allow_source=true&allow_audio_only=true`;
+
+const fetchPlaylist = (playlistUrl: string) =>
+  fetch(playlistUrl)
     .then((response) => response.text())
     .catch(() => {
       throw "Could not get Twitch m3u8 playlist";
     });
-};
 
 const parsePlaylist = (playlist: string) => {
   const parsedPlaylist = [];
@@ -80,10 +72,10 @@ const parsePlaylist = (playlist: string) => {
 };
 
 const getVodPlaylist = async (videoId: string) => {
-  const accessToken = await getAccessToken(videoId, true);
-  const playlist = await getPlaylist(videoId, accessToken, true);
-  const parsedPlaylist = parsePlaylist(playlist);
-  return [playlist, parsedPlaylist] as const;
+  const accessToken = await getAccessToken(videoId);
+  const url = getPlaylistUrl(videoId, accessToken);
+  const streams = parsePlaylist(await fetchPlaylist(url));
+  return { url, streams };
 };
 
 export { getVodPlaylist };
