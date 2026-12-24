@@ -1,19 +1,32 @@
 FROM oven/bun:1.4.4-alpine AS base
 WORKDIR /app
 
-FROM base AS build
+# Build UI
+FROM base AS ui
 
-COPY . .
-RUN cd ui && bun install --frozen-lockfile
+COPY ui/package.json ui/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY ./ui .
 RUN bun run build
 
 FROM base AS release
 
+# Install dependencies
+RUN apk add --no-cache nginx
+
+# Install packages
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
-COPY --from=build /app/static ./static
+
+# Copy code
+COPY index.ts ./
 COPY ./src ./src
-COPY ./tsconfig.json ./tsconfig.json
+
+# Copy UI
+COPY --from=ui /static ./static
+
+# Copy NGINX configuration
+COPY nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 3000/tcp
-CMD ["bun", "run", "start"]
+CMD ["sh", "-c", "nginx && bun run start"]

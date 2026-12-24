@@ -1,4 +1,4 @@
-import { Quality } from "@/types";
+import { Quality } from '../quality';
 
 type QualitySelectionProps = {
   selection: Quality;
@@ -59,13 +59,10 @@ type RadioButtonProps<TValue extends string | number> = {
   onClick: () => void;
 };
 
-const RadioButton = <TValue extends string | number>({
-  label,
-  ...props
-}: RadioButtonProps<TValue>) => (
+const RadioButton = <TValue extends string | number>({ label, ...props }: RadioButtonProps<TValue>) => (
   <label className="flex cursor-pointer items-center">
     <input
-      className="checked:border-twitch checked:ring-twitch normal:checked:ring peer h-4 w-4 cursor-pointer appearance-none rounded-full border-2 border-neutral-500 checked:ring-2 checked:ring-inset"
+      className="peer h-4 w-4 cursor-pointer appearance-none rounded-full border-2 border-neutral-500 checked:border-twitch checked:ring-2 checked:ring-twitch checked:ring-inset normal:checked:ring-3"
       type="radio"
       name="quality"
       onChange={(e) => e.stopPropagation()}

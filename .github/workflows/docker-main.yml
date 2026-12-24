@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags: "v*.*.*"
+    tags: 'v*.*.*'
 
 jobs:
   build:
-    name: "Build and Push Docker Image"
+    name: 'Build and Push Docker Image'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -48,6 +48,6 @@ jobs:
           builder: ${{ steps.buildx.outputs.name }}
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.tags.outputs.tags }}

@@ -1,8 +1,8 @@
-import { forwardRef } from "react";
+import { forwardRef } from 'react';
 
 const SearchInput = forwardRef<HTMLInputElement>((props, ref) => (
   <input
-    className="border-twitch w-64 appearance-none rounded-lg border-2 border-solid bg-inherit p-3 text-xl text-inherit outline-none placeholder:text-neutral-400"
+    className="w-64 appearance-none rounded-lg border-2 border-solid border-twitch bg-inherit p-3 text-xl text-inherit outline-none placeholder:text-neutral-400"
     ref={ref}
     type="text"
     placeholder="Channel Name"
@@ -14,6 +14,6 @@ const SearchInput = forwardRef<HTMLInputElement>((props, ref) => (
   />
 ));
 
-SearchInput.displayName = "SearchInput";
+SearchInput.displayName = 'SearchInput';
 
 export default SearchInput;
