@@ -1,24 +1,20 @@
-import { createRootRoute, createRoute } from "@tanstack/react-router";
-import MainPage from "@ui/components/MainPage";
-import type { User } from "@ui/types";
+import { createRootRoute, createRoute } from '@tanstack/react-router';
 
-type SearchLoaderData = { error?: string; user?: User } | undefined;
+import MainPage from './components/MainPage';
 
 const rootRoute = createRootRoute();
 
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "$",
+  path: '$',
   component: MainPage,
-  loader: async ({ params: { _splat: username }, abortController }): Promise<SearchLoaderData> =>
-    username
-      ? await fetch(`/api/users/${username}`, { signal: abortController.signal }).then(
-          async (response) => {
-            if (!response.ok) return { error: await response.text() };
-            return { user: (await response.json()) as User };
-          },
+  loader: async ({ params: { _splat: searchText }, abortController }) =>
+    searchText
+      ? await fetch(`/api/search/${encodeURIComponent(searchText)}`, { signal: abortController.signal }).then(
+          (response) => response.json() as Promise<{ name: string; id: string; imageUrl: string; link: string }>,
         )
       : undefined,
+  errorComponent: MainPage,
 });
 
 const routeTree = rootRoute.addChildren([indexRoute]);

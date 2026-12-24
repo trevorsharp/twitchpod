@@ -1,9 +1,9 @@
-import { indexRoute } from "@ui/routes";
-import Search from "@ui/components/Search";
-import SearchResult from "@ui/components/SearchResult";
+import { indexRoute } from '../routes';
+import Search from './Search';
+import SearchResult from './SearchResult';
 
 const MainPage = () => {
-  const { _splat: username } = indexRoute.useParams();
+  const { _splat: searchText } = indexRoute.useParams();
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-16 p-8 text-center">
@@ -19,8 +19,8 @@ const MainPage = () => {
           favorite <span className="text-twitch">Twitch</span> streamers
         </span>
       </p>
-      <Search initialSearch={username} />
-      {username && <SearchResult />}
+      <Search initialSearch={searchText} />
+      {searchText && <SearchResult />}
     </div>
   );
 };
